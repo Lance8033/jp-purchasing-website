@@ -329,3 +329,44 @@ input:focus {
     opacity: 1;
     transform: translateX(-50%) translateY(0);
 }
+
+/* Quantity Selector UI */
+.qty-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 1.5rem 0;
+    padding: 0.5rem;
+    background: #f5f5f5;
+    border-radius: 50px;
+    width: fit-content;
+}
+
+.qty-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid #ddd;
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-weight: 600;
+    transition: var(--transition);
+}
+
+.qty-btn:hover {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+}
+
+.qty-input {
+    width: 30px;
+    text-align: center;
+    font-weight: 600;
+    font-size: 1.1rem;
+    border: none;
+    background: transparent;
+}

@@ -6,6 +6,7 @@
     <title>JP Proxy | 日本精品代購型錄</title>
     <meta name="description" content="專業日本精品代購，提供最即時的東京型錄展示與訂購服務。">
     <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 
@@ -71,18 +72,34 @@
 
     <script src="app.js"></script>
     <script>
-        // Simple AOS (Animate On Scroll) implementation
-        document.addEventListener('DOMContentLoaded', () => {
+        // Dynamic AOS (Animate On Scroll) implementation
+        // This observer monitors the whole body for NEW elements with [data-aos]
+        const aosObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('aos-init');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        function initAOS() {
             const elements = document.querySelectorAll('[data-aos]');
-            const observer = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add('aos-init');
-                    }
-                });
-            }, { threshold: 0.1 });
-            elements.forEach(el => observer.observe(el));
+            elements.forEach(el => aosObserver.observe(el));
+        }
+
+        // 1. Initial run
+        document.addEventListener('DOMContentLoaded', initAOS);
+
+        // 2. Watch for dynamic inserts (like Supabase products)
+        const mutationObserver = new MutationObserver((mutations) => {
+            mutations.forEach(mutation => {
+                if (mutation.addedNodes.length) {
+                    initAOS(); // Re-scan for new [data-aos] elements
+                }
+            });
         });
+        
+        mutationObserver.observe(document.body, { childList: true, subtree: true });
     </script>
 </body>
 </html>

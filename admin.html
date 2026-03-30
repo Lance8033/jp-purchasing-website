@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>JP Proxy | 管理後台</title>
     <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
         if (localStorage.getItem('jp_user_role') !== 'admin') {
             window.location.href = 'login.html';
@@ -102,11 +103,10 @@
     </script>
     <script>
         // Form Submission
-        uploadForm.addEventListener('submit', (e) => {
+        uploadForm.addEventListener('submit', async (e) => {
             e.preventDefault();
 
             const newProduct = {
-                id: Date.now(),
                 title: document.getElementById('pTitle').value,
                 category: document.getElementById('pCategory').value,
                 price_jpy: parseInt(document.getElementById('pPrice').value),
@@ -114,21 +114,25 @@
                 image: selectedImageData
             };
 
-            const existingProducts = JSON.parse(localStorage.getItem('jp_products')) || initialProducts;
-            existingProducts.unshift(newProduct);
-            localStorage.setItem('jp_products', JSON.stringify(existingProducts));
-
-            showToast('✅ 商品已發布！');
-            uploadForm.reset();
-            imagePreview.style.display = 'none';
-            document.querySelector('.upload-area div').style.display = 'block';
-            renderAdminProducts();
+            try {
+                showToast('🚀 正在雲端同步...');
+                await cloudAddProduct(newProduct);
+                showToast('✅ 商品已正式發布至雲端！');
+                uploadForm.reset();
+                imagePreview.style.display = 'none';
+                document.querySelector('.upload-area div').style.display = 'block';
+                renderAdminProducts();
+            } catch (err) {
+                console.error(err);
+                showToast('❌ 同步失敗，請檢查網路');
+            }
         });
 
         function renderAdminProducts() {
             const list = document.getElementById('adminProductList');
-            const data = JSON.parse(localStorage.getItem('jp_products')) || initialProducts;
-            list.innerHTML = data.map(p => `
+            if (!list) return;
+            
+            list.innerHTML = products.map(p => `
                 <div style="display: flex; gap: 1rem; padding: 1rem; background: white; border-radius: 8px; margin-bottom: 1rem; align-items: center; border: 1px solid #eee;">
                     <img src="${p.image}" style="width: 60px; height: 60px; object-fit: cover; border-radius: 4px;">
                     <div style="flex-grow: 1;">
@@ -140,15 +144,26 @@
             `).join('');
         }
 
-        function deleteProduct(id) {
-            let data = JSON.parse(localStorage.getItem('jp_products')) || initialProducts;
-            data = data.filter(p => p.id !== id);
-            localStorage.setItem('jp_products', JSON.stringify(data));
-            renderAdminProducts();
-            showToast('🗑️ 商品已刪除');
+        async function deleteProduct(id) {
+            if (!confirm('確定要從雲端刪除此商品嗎？')) return;
+            try {
+                await cloudDeleteProduct(id);
+                showToast('🗑️ 雲端商品已刪除');
+                renderAdminProducts();
+            } catch (err) {
+                showToast('❌ 刪除失敗');
+            }
         }
 
-        document.addEventListener('DOMContentLoaded', renderAdminProducts);
+        // Wait for products to be fetched before initial render
+        document.addEventListener('DOMContentLoaded', () => {
+            const checkData = setInterval(() => {
+                if (products && products.length >= 0) {
+                    renderAdminProducts();
+                    clearInterval(checkData);
+                }
+            }, 500);
+        });
     </script>
 </body>
 </html>
