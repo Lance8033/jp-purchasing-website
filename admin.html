@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JP Proxy | 管理後台</title>
+    <link rel="stylesheet" href="styles.css">
+    <script>
+        if (localStorage.getItem('jp_user_role') !== 'admin') {
+            window.location.href = 'login.html';
+        }
+    </script>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">JP<span>Proxy</span> Admin</div>
+        <div class="nav-links">
+            <a href="index.html">返回首頁</a>
+            <a href="admin.html">上傳型錄</a>
+        </div>
+    </nav>
+
+    <div class="admin-container">
+        <header style="margin-bottom: 3rem;">
+            <h1>新增型錄商品</h1>
+            <p style="color: #666;">填寫商品資訊，讓您的朋友們立即在網站上看到最新好物。</p>
+        </header>
+
+        <form id="uploadForm">
+            <div class="upload-area" id="dropZone" onclick="document.getElementById('fileInput').click()">
+                <div style="font-size: 3rem; color: #ccc;">+</div>
+                <div style="margin-top: 1rem; color: #999;">點擊或拖放商品圖片於此</div>
+                <div id="imagePreview" style="margin-top: 1rem; display: none;">
+                    <img id="previewImg" style="max-height: 200px; border-radius: 8px;">
+                </div>
+                <input type="file" id="fileInput" hidden accept="image/*">
+            </div>
+
+            <div class="form-group">
+                <label>商品名稱</label>
+                <input type="text" id="pTitle" placeholder="例如：銀座白金禮盒" required>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div class="form-group">
+                    <label>商品分類</label>
+                    <select id="pCategory">
+                        <option>美妝保養</option>
+                        <option>美食甜點</option>
+                        <option>精品衣飾</option>
+                        <option>動漫週邊</option>
+                        <option>生活雜貨</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>日幣價格 (JPY)</label>
+                    <input type="number" id="pPrice" placeholder="例如：3500" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>商品描述</label>
+                <textarea id="pDesc" rows="5" placeholder="詳細介紹這件商品的特色..."></textarea>
+            </div>
+
+            <button type="submit" class="btn-order" style="width: 100%; padding: 1rem; font-size: 1.1rem; margin-top: 2rem;">🚀 立即發布至型錄</button>
+        </form>
+
+        <div style="margin-top: 4rem;">
+            <h2>目前的型錄項目</h2>
+            <div id="adminProductList" style="margin-top: 1.5rem;">
+                <!-- List of existing products to manage -->
+            </div>
+        </div>
+    </div>
+
+    <div id="toast"></div>
+
+    <script src="app.js"></script>
+    <script>
+        const fileInput = document.getElementById('fileInput');
+        const imagePreview = document.getElementById('imagePreview');
+        const previewImg = document.getElementById('previewImg');
+        const uploadForm = document.getElementById('uploadForm');
+        let selectedImageData = "images/snacks.png"; // Default for demo if none selected
+
+        // Image Preview Handling
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (re) => {
+                    previewImg.src = re.target.result;
+                    selectedImageData = re.target.result;
+                    imagePreview.style.display = 'block';
+                    document.querySelector('.upload-area div').style.display = 'none';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    </script>
+    <script>
+        // Form Submission
+        uploadForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const newProduct = {
+                id: Date.now(),
+                title: document.getElementById('pTitle').value,
+                category: document.getElementById('pCategory').value,
+                price_jpy: parseInt(document.getElementById('pPrice').value),
+                description: document.getElementById('pDesc').value,
+                image: selectedImageData
+            };
+
+            const existingProducts = JSON.parse(localStorage.getItem('jp_products')) || initialProducts;
+            existingProducts.unshift(newProduct);
+            localStorage.setItem('jp_products', JSON.stringify(existingProducts));
+
+            showToast('✅ 商品已發布！');
+            uploadForm.reset();
+            imagePreview.style.display = 'none';
+            document.querySelector('.upload-area div').style.display = 'block';
+            renderAdminProducts();
+        });
+
+        function renderAdminProducts() {
+            const list = document.getElementById('adminProductList');
+            const data = JSON.parse(localStorage.getItem('jp_products')) || initialProducts;
+            list.innerHTML = data.map(p => `
+                <div style="display: flex; gap: 1rem; padding: 1rem; background: white; border-radius: 8px; margin-bottom: 1rem; align-items: center; border: 1px solid #eee;">
+                    <img src="${p.image}" style="width: 60px; height: 60px; object-fit: cover; border-radius: 4px;">
+                    <div style="flex-grow: 1;">
+                        <div style="font-weight: 600;">${p.title}</div>
+                        <div style="font-size: 0.8rem; color: #666;">${p.category} | JPY ${p.price_jpy}</div>
+                    </div>
+                    <button onclick="deleteProduct(${p.id})" style="background: none; border: none; color: #e63946; cursor: pointer; font-size: 0.9rem;">刪除</button>
+                </div>
+            `).join('');
+        }
+
+        function deleteProduct(id) {
+            let data = JSON.parse(localStorage.getItem('jp_products')) || initialProducts;
+            data = data.filter(p => p.id !== id);
+            localStorage.setItem('jp_products', JSON.stringify(data));
+            renderAdminProducts();
+            showToast('🗑️ 商品已刪除');
+        }
+
+        document.addEventListener('DOMContentLoaded', renderAdminProducts);
+    </script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JP Proxy | 日本精品代購型錄</title>
+    <meta name="description" content="專業日本精品代購，提供最即時的東京型錄展示與訂購服務。">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <nav>
+        <div class="logo">JP<span>Proxy</span></div>
+        <div class="nav-links">
+            <a href="index.html">瀏覽型錄</a>
+            <a href="admin.html" id="adminNavLink" style="display: none;">型錄管理</a>
+            <a href="#" class="btn-order" onclick="openCart()">🛒 我的清單 (0)</a>
+            <a href="login.html" id="authBtn" class="btn-login-nav">登入</a>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <h1 data-aos>東京連線中</h1>
+        <p data-aos>這不是一般的代購，這是您在東京的專屬買手。探索最新、最地道的日本好物。</p>
+        <div class="category-pills">
+            <!-- Dynamic Category Filters could go here -->
+        </div>
+    </header>
+
+    <main class="catalog">
+        <div class="catalog-header">
+            <h2>最新型錄 <span>Latest Drop</span></h2>
+            <div class="filters">
+                <!-- Sorting & Filtering -->
+            </div>
+        </div>
+
+        <div class="grid" id="productGrid">
+            <!-- Products will be injected here by app.js -->
+            <div class="card-skeleton">內容載入中...</div>
+        </div>
+    </main>
+
+    <!-- Modal for Order Details -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal" id="productModal">
+            <!-- Modal Content injected by app.js -->
+        </div>
+    </div>
+
+    <!-- Modal for Cart/Order Summary -->
+    <div class="modal-overlay" id="cartOverlay">
+        <div class="modal" id="cartModal" style="flex-direction: column; padding: 3rem; max-width: 600px;">
+            <h2 style="margin-bottom: 2rem;">我的代購清單</h2>
+            <div id="cartList" style="flex-grow: 1; overflow-y: auto; margin-bottom: 2rem;">
+                <!-- Cart items -->
+            </div>
+            <div id="cartSummary" style="border-top: 2px solid #eee; padding-top: 1.5rem;">
+                <div style="display: flex; justify-content: space-between; font-size: 1.2rem; font-weight: 600; margin-bottom: 1.5rem;">
+                    <span>預估總計</span>
+                    <span id="cartTotal">NT$ 0</span>
+                </div>
+                <button class="btn-order" style="width: 100%; padding: 1.2rem; font-size: 1.1rem;" onclick="submitOrder()">📋 產生訂單清單並聯絡代購</button>
+            </div>
+            <button onclick="closeCart()" style="position: absolute; top: 20px; right: 20px; border: none; background: none; font-size: 1.5rem; cursor: pointer;">✕</button>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div id="toast"></div>
+
+    <script src="app.js"></script>
+    <script>
+        // Simple AOS (Animate On Scroll) implementation
+        document.addEventListener('DOMContentLoaded', () => {
+            const elements = document.querySelectorAll('[data-aos]');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('aos-init');
+                    }
+                });
+            }, { threshold: 0.1 });
+            elements.forEach(el => observer.observe(el));
+        });
+    </script>
+</body>
+</html>
